@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>다목적홀 3D 공간 상담</title>
+<meta name="claude:search" content="5층 다목적홀(대강당)을 실제 마감재로 재현한 인터랙티브 3D 공간 뷰어입니다. 마우스나 손가락으로 회전·확대·이동하며 스피커, 프로젝터, PTZ 카메라, 전자교탁, 장비랙 배치를 켜고 끄고, 무빙월을 열어 세미나실과의 통합 공간도 볼 수 있습니다. 시점 프리셋과 거리 측정 도구가 있는 건축·AV 설계 상담용 3D 쇼룸입니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+:root{color-scheme:dark;--glass:rgba(18,22,28,.82);--line:rgba(255,255,255,.12);--ink:#eef2f6;--mute:#9aa6b2;--acc:#2f7bff;--hot:#ff5c4d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#15191e;color:var(--ink);font:15px/1.45 "Pretendard Variable",Pretendard,system-ui,sans-serif}
+#c{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+#lbl{position:fixed;inset:0;pointer-events:none}
+header{position:fixed;left:16px;top:14px;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+header h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}
+header p{margin:2px 0 0;color:#c9d2dc;font-size:13px}
+header b{color:#8fb8ff;font-weight:600}
+aside{position:fixed;left:16px;top:78px;bottom:16px;width:258px;background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;padding:12px 12px 14px;overflow-y:auto;scrollbar-width:thin}
+aside h2{font-size:12px;font-weight:600;color:var(--mute);margin:12px 2px 6px}
+aside h2:first-child{margin-top:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+button{font:inherit;font-size:13px;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:9px;padding:8px 6px;min-height:36px;cursor:pointer;text-align:center}
+button:hover{background:rgba(255,255,255,.12)}
+button:focus-visible,label:focus-within{outline:2px solid var(--acc);outline-offset:1px}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+label.t{display:flex;align-items:center;gap:9px;padding:6px 4px;border-radius:8px;cursor:pointer;font-size:14px}
+label.t:hover{background:rgba(255,255,255,.06)}
+label.t input{appearance:none;width:34px;height:20px;border-radius:10px;background:#3a424c;position:relative;flex:none;margin:0;cursor:pointer;transition:background .15s}
+label.t input::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+label.t input:checked{background:var(--acc)}
+label.t input:checked::after{left:17px}
+label.t i{font-style:normal;color:var(--mute);font-size:12px;margin-left:auto}
+.note{color:var(--mute);font-size:12px;margin:12px 2px 0;line-height:1.5}
+#card{position:fixed;right:16px;top:14px;width:320px;max-height:calc(100% - 28px);overflow-y:auto;background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;padding:14px;display:none}
+#card.show{display:block}
+#card img{width:100%;max-height:170px;object-fit:contain;background:#fff;border-radius:10px;padding:8px;margin-bottom:10px}
+#card h3{margin:0 34px 2px 0;font-size:18px;line-height:1.3}
+#card .q{color:#8fb8ff;font-size:13px;margin-bottom:8px}
+#card dl{margin:0;display:grid;grid-template-columns:76px 1fr;gap:6px 10px;font-size:13.5px}
+#card dt{color:var(--mute)}#card dd{margin:0}
+#card .x{position:absolute;right:10px;top:10px;width:32px;min-height:32px;padding:0;border-radius:50%}
+#card .go{width:100%;margin-top:12px}
+#help{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:7px 14px;font-size:12.5px;color:#c9d2dc;white-space:nowrap;pointer-events:none}
+#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#0e1218;border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:13px;display:none;z-index:5}
+.lb{pointer-events:auto;cursor:pointer;background:rgba(14,18,24,.86);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:12px;font-weight:600;padding:3px 8px;border-radius:12px;white-space:nowrap;transform:translateY(-8px)}
+.lb:hover{background:var(--acc)}
+.lb.spk{border-color:var(--hot)}.lb.ptz{border-color:#3ddc84}.lb.proj{border-color:#5aa9ff}
+.dm{background:#ffd24a;color:#111;font-size:12px;font-weight:700;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.ms{background:#fff;color:#111;font-size:13px;font-weight:700;padding:3px 8px;border-radius:7px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#15191e;z-index:9;transition:opacity .4s}
+#load div{width:min(320px,80vw);text-align:center}
+#load .bar{height:4px;background:#2a3139;border-radius:2px;margin-top:12px;overflow:hidden}
+#load .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+#menu{display:none}
+@media(max-width:760px){
+ header h1{font-size:18px}header p{font-size:12px}
+ aside{top:auto;left:0;right:0;bottom:0;width:auto;max-height:52%;border-radius:14px 14px 0 0;transform:translateY(calc(100% - 0px));transition:transform .25s}
+ aside.open{transform:none}
+ #menu{display:block;position:fixed;right:12px;top:12px;z-index:4;background:var(--acc);border:0;color:#fff;padding:8px 14px}
+ #card{left:12px;right:12px;width:auto;top:auto;bottom:12px;max-height:46%}
+ #help{display:none}
+}
+@media(prefers-reduced-motion:reduce){aside,label.t input,label.t input::after{transition:none}}
+</style>
+</head>
+<body>
+<div id="load"><div><div>다목적홀 3D 공간을 불러오는 중</div><div class="bar"><i id="pb"></i></div><div class="note" id="pt">0%</div></div></div>
+<canvas id="c"></canvas>
+<div id="lbl"></div>
+<header><h1>다목적홀 3D 공간 상담</h1><p>5층 대강당 · 17.6 × 18.5m · 98석 · <b>SOUND JUNGLE</b> AV 제안</p></header>
+<button id="menu">메뉴</button>
+<aside id="side">
+ <h2>시점</h2>
+ <div class="grid" id="views"></div>
+ <h2>공간 (무빙월)</h2>
+ <div class="seg" id="mw"><button data-v="0" class="on">닫힘 · 대강당</button><button data-v="1">열림 · 통합</button></div>
+ <label class="t" id="mwbRow" style="display:none"><input type="checkbox" id="mwb" checked> 세미나실 1·2 칸막이</label>
+ <h2>장비 표시</h2>
+ <div id="layers"></div>
+ <h2>도구</h2>
+ <div class="grid"><button id="measure">거리 측정</button><button id="hq" class="on">고화질 효과</button></div>
+ <p class="note">드래그 회전 · 우클릭(두 손가락) 이동 · 휠(핀치) 확대 · 방향키/WASD 걷기. 장비나 이름표를 누르면 상세 정보가 나옵니다.</p>
+ <p class="note">현장 사진 기준 마감 재현. 천장고 3.9m와 세미나실 마감·가구는 가정치이며, 장비 모델은 제안 기준으로 실측·협의 후 확정합니다.</p>
+</aside>
+<div id="card"><button class="x" id="cx" aria-label="닫기">✕</button><div id="cb"></div></div>
+<div id="help">드래그: 회전 · 우클릭: 이동 · 휠: 확대/축소 · 장비 클릭: 상세 정보</div>
+<div id="toast"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {CSS2DRenderer,CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+{
+const LX=17.59,LY=18.53,CH=3.9,SEM=8.175,X1=LX+SEM,MWBY=9.26,STD=3.1,SCY=9.435,PJX=STD+8;
+const B=(x,y,z)=>new THREE.Vector3(x,z,-y);
+const $=id=>document.getElementById(id);
+const canvas=$('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
+renderer.toneMapping=THREE.AgXToneMapping;renderer.toneMappingExposure=1.05;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x15191e);
+const camera=new THREE.PerspectiveCamera(60,1,0.05,200);
+const lr=new CSS2DRenderer({element:$('lbl')});
+const controls=new OrbitControls(camera,canvas);
+controls.enableDamping=true;controls.dampingFactor=0.09;controls.screenSpacePanning=true;controls.maxDistance=70;controls.minDistance=0.2;controls.zoomToCursor=true;
+const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:4}));
+composer.addPass(new RenderPass(scene,camera));
+const gtao=new GTAOPass(scene,camera,1,1);gtao.output=GTAOPass.OUTPUT.Default;gtao.blendIntensity=0.9;
+gtao.updateGtaoMaterial({radius:0.45,distanceExponent:1.6,thickness:1.5,scale:1.1,samples:12});
+gtao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:12});
+composer.addPass(gtao);composer.addPass(new OutputPass());
+let hq=true,need=true;
+function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);composer.setSize(w,h);lr.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();need=true}
+addEventListener('resize',size);size();
+
+const hemi=new THREE.HemisphereLight(0xffffff,0x8a7a68,0.55);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff4e8,1.5);sun.position.copy(B(11,8.5,30));sun.target.position.copy(B(12.5,9.3,0));
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-16,right:16,top:13,bottom:-13,near:5,far:40});
+sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.03;sun.shadow.radius=3;scene.add(sun,sun.target);
+const pm=new THREE.PMREMGenerator(renderer);
+scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;scene.environmentIntensity=0.6;
+
+const ITEMS={
+ spk:{t:'스피커 KANALS TRS-828',q:'6대 · 북·남 측벽 각 3대',img:'img/trs828.webp',r:[['구성','8" 2웨이 패시브 스피커'],['출력','280W · 8Ω'],['지향각','수평 55°'],['설치','무대 앞 코너 · 측벽 중앙 · 후방 코너'],['높이','약 2.9m, 12° 하향']],v:[B(9,6.0,1.7),B(9.7,18.5,2.6)]},
+ proj:{t:'레이저 프로젝터',q:'1대 · 천장 중앙',r:[['밝기','5,200lm급 · 1080p (예: Epson EB-L270F)'],['설치','무대 앞단에서 8m, 천장 파이프 마운트'],['투사면','무대 뒤 흰 벽 약 4.4 × 2.5m (약 200")'],['화상회의','Teams 상대 화면을 같은 벽에 투사']],v:[B(15.2,6.2,2.0),B(10.6,9.8,3.2)]},
+ ptz:{t:'PTZ 카메라 RS-2060HD',q:'2대 · 천장 설치',img:'img/ptz.webp',r:[['영상','4K · 광학 20배 · SONY 1/2.8" 센서'],['출력','HDMI · USB 3.0(UVC) · IP'],['기능','자동 추적 · VISCA over IP'],['PTZ 1','북측 출입문 위 천장, 객석 촬영'],['PTZ 2','프로젝터 옆 천장, 발표자 촬영'],['연동','Microsoft Teams로 본사·지사 영상 공유']],v:[B(5.5,13.0,1.8),B(1.6,17.6,3.4)]},
+ lectern:{t:'전자교탁',q:'1대 · 무대 남측',r:[['형태','화이트 캐비닛형'],['구성','터치 모니터 · 구즈넥 마이크 · 제어 패널'],['위치','객석에서 보면 무대 왼쪽']],v:[B(5.8,4.6,1.8),B(1.75,6.3,1.2)]},
+ rack:{t:'19인치 장비랙',q:'1대 · 무대 남측 코너',img:'img/bka900.webp',r:[['무선 수신기','KANALS BK-2001A · 900MHz 2ch · 핸드마이크 2'],['파워앰프','KANALS BKA-900 × 2 · 250W×2 (8Ω)'],['순차전원기','KANALS BHJ-70 · 8ch'],['옆 데스크','오디오 믹서 BKG-120']],v:[B(3.0,3.1,1.45),B(0.6,2.1,0.75)]},
+ mixer:{t:'오디오 믹서 KANALS BKG-120',q:'1대 · 장비랙 옆 데스크',img:'img/bkg120.webp',r:[['채널','12ch'],['설치','랙 옆 운영 데스크 위'],['연결','무선 수신기 → 믹서 → 앰프 → 스피커 6대']],v:[B(2.0,1.2,1.75),B(0.55,0.95,0.8)]}
+};
+const NODE2ITEM={PROJ:'proj',PROJ_MOUNT:'proj',proj_image:'proj',PTZ_A:'ptz',PTZ_B:'ptz',LECTERN:'lectern',RACK:'rack',MIXDESK:'mixer'};
+for(let i=1;i<=6;i++){NODE2ITEM['SP'+i]='spk';NODE2ITEM['SP'+i+'_bracket']='spk'}
+
+const VIEWS=[
+ ['객석 뒤에서',B(16.9,9.3,1.75),B(2.0,9.3,1.7)],
+ ['무대 발표자',B(1.9,9.6,2.25),B(16,9.0,1.1)],
+ ['오른쪽 벽(북)',B(12.6,3.0,1.65),B(9.7,18.5,2.2)],
+ ['왼쪽 벽(남)',B(12.6,15.8,1.65),B(9.7,0,2.2)],
+ ['천장 장비',B(15.2,6.2,1.6),B(9.5,10.5,3.3)],
+ ['장비랙',B(3.0,3.1,1.45),B(0.6,2.1,0.75)],
+ ['평면도',B(10.5,9.0,36),B(10.5,9.26,0)],
+ ['입체 조감',B(24,-12,20),B(10,9.3,0)]
+];
+
+// ---------- load model
+const loader=new GLTFLoader();
+loader.register(p=>{p.textureLoader=new THREE.TextureLoader(p.options.manager);return{name:'sj_img'}});
+const root=new THREE.Group();scene.add(root);
+const N={};let ceilItems,mwPivot,mwbPivot,semL,mwbL;const pick=[];const cones=[],fovs=[];let beam,projMat;
+async function fetchModel(){const r=await fetch('hall.json');const tot=+r.headers.get('content-length')||2860000;const rd=r.body.getReader();const parts=[];let n=0;
+ for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;const p=Math.min(99,Math.round(n/tot*100));$('pb').style.width=p+'%';$('pt').textContent=p+'% · '+(n/1048576).toFixed(1)+' MB'}
+ const txt=new TextDecoder().decode(await new Blob(parts).arrayBuffer());const b64=JSON.parse(txt).glb;const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));return bin.buffer}
+fetchModel().then(buf=>loader.parse(buf,'',onModel,onErr)).catch(onErr);
+function onErr(err){$('pt').textContent='불러오기 실패: '+(err&&err.message||err)}
+function onModel(g){
+ root.add(g.scene);
+ g.scene.traverse(o=>{if(o.name)N[o.name]=o});
+ g.scene.traverse(o=>{
+  if(!o.isMesh)return;
+  const an=[];let p=o;while(p){an.push(p.name);p=p.parent}
+  const has=n=>an.includes(n);
+  const cull=has('SHELL_CULL')||has('SEMINAR');
+  o.receiveShadow=true;
+  o.castShadow=!(has('SHELL_CULL')||has('CEIL_ITEMS')||has('SEMINAR')||has('MW_A')||has('MW_B')||has('BEAM')||/frustum/.test(an.join()));
+  let m=o.material;
+  if(cull){m=m.clone();m.side=THREE.FrontSide;o.material=m}else if(m.side===THREE.DoubleSide&&!/^(proj_image|.*face|mx_top|blank|stage_front)/.test(o.name)){}
+  m.normalMap=null;
+  if(m.map){m.map.anisotropy=8}
+  if(/^panel/.test(m.name)){m.emissiveIntensity=4}
+  if(m.name==='concrete'){m.roughness=0.2}
+  if(m.name==='projimg'){m.emissive=new THREE.Color(1,1,1);m.emissiveMap=m.map;m.emissiveIntensity=0.55;projMat=m}
+  if(!has('BEAM')&&!/frustum/.test(an.join()))pick.push(o);
+ });
+ ceilItems=N.CEIL_ITEMS;
+ beam=N.BEAM;beam.material=new THREE.MeshBasicMaterial({color:0xcfe4ff,transparent:true,opacity:0.07,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});beam.castShadow=false;
+ // moving walls: pivot at north end (A) / east end (B) to stack panels
+ mwPivot=new THREE.Group();mwPivot.position.copy(B(LX,LY,0));root.add(mwPivot);mwPivot.attach(N.L_MWA);
+ mwbPivot=new THREE.Group();mwbPivot.position.copy(B(X1,MWBY,0));root.add(mwbPivot);mwbPivot.attach(N.L_MWB);
+ semL=N.L_SEMINAR;mwbL=mwbPivot;semL.visible=false;mwbL.visible=false;
+ // speaker coverage (cone + 1.2m listening-height footprint) and PTZ view frusta, built in world space
+ const tri=(arr,mat,ro)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));const m=new THREE.Mesh(g,mat);m.renderOrder=ro||0;m.visible=false;scene.add(m);return m};
+ const ring=(s,d,ha,va,n)=>{const up=new THREE.Vector3(0,1,0),a=new THREE.Vector3().crossVectors(d,up).normalize(),b=new THREE.Vector3().crossVectors(a,d).normalize(),out=[];
+  for(let i=0;i<=n;i++){const f=i/n*Math.PI*2;out.push(d.clone().add(a.clone().multiplyScalar(Math.cos(f)*Math.tan(ha))).add(b.clone().multiplyScalar(Math.sin(f)*Math.tan(va))).normalize())}return out};
+ const cm=new THREE.MeshBasicMaterial({color:0xff5c4d,transparent:true,opacity:0.07,depthWrite:false,side:THREE.DoubleSide});
+ const fpm=new THREE.MeshBasicMaterial({color:0xff5c4d,transparent:true,opacity:0.22,depthWrite:false,side:THREE.DoubleSide});
+ const q=new THREE.Quaternion(),D=THREE.MathUtils.degToRad,EH=1.2;
+ const hit=(s,r)=>{let t=r.y<-0.02?(EH-s.y)/r.y:13;t=Math.min(t,13);const p=s.clone().addScaledVector(r,t);p.x=Math.max(0.05,Math.min(LX-0.05,p.x));p.z=Math.max(-LY+0.05,Math.min(-0.05,p.z));p.y=EH;return p};
+ for(let i=1;i<=6;i++){const sn=N['SP'+i];sn.getWorldQuaternion(q);const s=sn.getWorldPosition(new THREE.Vector3()),d=new THREE.Vector3(0,0,1).applyQuaternion(q).normalize();
+  const rs=ring(s,d,D(27.5),D(20),48),c=[],f=[];const ctr=hit(s,d);
+  for(let k=0;k<48;k++){const p1=s.clone().addScaledVector(rs[k],2.2),p2=s.clone().addScaledVector(rs[k+1],2.2);c.push(...s.toArray(),...p1.toArray(),...p2.toArray());
+   const h1=hit(s,rs[k]),h2=hit(s,rs[k+1]);f.push(...ctr.toArray(),...h1.toArray(),...h2.toArray())}
+  cones.push(tri(c,cm),tri(f,fpm,2))}
+ const fm=new THREE.MeshBasicMaterial({color:0x35e07a,transparent:true,opacity:0.08,depthWrite:false,side:THREE.DoubleSide});
+ for(const [k,t] of [['PTZ_A',B(10,9.3,0.9)],['PTZ_B',B(1.6,9.4,1.5)]]){const fr=N[k+'_frustum'];if(fr){fr.visible=false;fr.scale.set(0.001,0.001,0.001)}
+  const s=N[k].getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,-0.25,0)),d=t.clone().sub(s),L=d.length();d.normalize();
+  const up=new THREE.Vector3(0,1,0),a=new THREE.Vector3().crossVectors(d,up).normalize(),b=new THREE.Vector3().crossVectors(a,d).normalize(),w=L*Math.tan(D(30)),h=w*0.5625;
+  const cs=[[1,1],[-1,1],[-1,-1],[1,-1]].map(([x,y])=>s.clone().addScaledVector(d,L).addScaledVector(a,x*w).addScaledVector(b,y*h));
+  const arr=[];for(let j=0;j<4;j++)arr.push(...s.toArray(),...cs[j].toArray(),...cs[(j+1)%4].toArray());fovs.push(tri(arr,fm,1));const eg=[];cs.forEach((c,j)=>eg.push(...s.toArray(),...c.toArray(),...c.toArray(),...cs[(j+1)%4].toArray()));const eb=new THREE.BufferGeometry();eb.setAttribute('position',new THREE.Float32BufferAttribute(eg,3));const el=new THREE.LineSegments(eb,new THREE.LineBasicMaterial({color:0x35e07a}));el.visible=false;scene.add(el);fovs.push(el)}
+ makeLabels();makeDims();apply();
+ // capture a real environment of the hall for reflections / bounce light
+ root.updateMatrixWorld(true);
+ const pc=B(9,9.26,1.8);root.position.copy(pc).negate();root.updateMatrixWorld(true);
+ const env=pm.fromScene(scene,0.035,0.05,80).texture;root.position.set(0,0,0);root.updateMatrixWorld(true);
+ scene.environment=env;scene.environmentIntensity=1.0;
+ go(0,0);need=true;
+ $('load').style.opacity=0;setTimeout(()=>$('load').remove(),450);
+ setTimeout(fpsCheck,600);
+}
+
+// ---------- labels
+const labels=[];
+function lab(text,cls,obj,off,item){const d=document.createElement('div');d.className='lb '+cls;d.textContent=text;
+ d.addEventListener('pointerdown',e=>e.stopPropagation());d.addEventListener('click',e=>{e.stopPropagation();select(item,true)});
+ const o=new CSS2DObject(d);o.position.copy(obj.getWorldPosition(new THREE.Vector3())).add(new THREE.Vector3(0,off,0));scene.add(o);labels.push({o,obj});return o}
+function makeLabels(){
+ root.updateMatrixWorld(true);
+ for(let i=1;i<=6;i++)lab('SP'+i,'spk',N['SP'+i],0.38,'spk');
+ lab('프로젝터','proj',N.PROJ,-0.28,'proj');lab('PTZ 1','ptz',N.PTZ_A,-0.5,'ptz');lab('PTZ 2','ptz',N.PTZ_B,-0.5,'ptz');
+ lab('전자교탁','',N.LECTERN,1.35,'lectern');lab('장비랙','',N.RACK,1.4,'rack');lab('믹서','',N.MIXDESK,1.0,'mixer');
+}
+// ---------- dimensions
+const dims=new THREE.Group();dims.visible=false;scene.add(dims);const dimsOpen=new THREE.Group();dims.add(dimsOpen);
+function dline(a,b,text,grp=dims){const g=new THREE.BufferGeometry().setFromPoints([a,b]);const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xffd24a,depthTest:false}));l.renderOrder=9;grp.add(l);
+ for(const p of [a,b]){const t=new THREE.Mesh(new THREE.SphereGeometry(0.06,10,8),new THREE.MeshBasicMaterial({color:0xffd24a,depthTest:false}));t.position.copy(p);t.renderOrder=9;grp.add(t)}
+ const d=document.createElement('div');d.className='dm';d.textContent=text;const o=new CSS2DObject(d);o.position.copy(a).lerp(b,.5);grp.add(o)}
+function makeDims(){
+ dline(B(0,0.25,0.03),B(LX,0.25,0.03),'대강당 폭 17.6m');
+ dline(B(LX-0.3,0,0.03),B(LX-0.3,LY,0.03),'깊이 18.5m');
+ dline(B(LX-0.4,0.4,0),B(LX-0.4,0.4,CH),'천장고 3.9m (가정)');
+ dline(B(STD,SCY-1.2,CH-0.5),B(PJX,SCY-1.2,CH-0.5),'무대 앞 → 프로젝터 8m');
+ dline(B(0.05,4.47,0.65),B(0.05,14.4,0.65),'무대 폭 약 9.9m');
+ dline(B(0,15.2,0.62),B(STD,15.2,0.62),'무대 깊이 3.1m');
+ dline(B(0,-0.3,0.03),B(X1,-0.3,0.03),'통합 공간 25.8m (약 477㎡)',dimsOpen);
+ dimsOpen.visible=false;
+}
+
+// ---------- UI: views
+$('views').innerHTML=VIEWS.map((v,i)=>`<button data-i="${i}">${v[0]}</button>`).join('');
+$('views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+let anim=null;
+function fly(p,t,dur=1200){anim={p0:camera.position.clone(),t0:controls.target.clone(),p1:p.clone(),t1:t.clone(),st:performance.now(),dur};need=true}
+function go(i,dur=1200){[...$('views').children].forEach((b,k)=>b.classList.toggle('on',k===i));fly(VIEWS[i][1],VIEWS[i][2],dur)}
+controls.addEventListener('start',()=>{anim=null;[...$('views').children].forEach(b=>b.classList.remove('on'))});
+controls.addEventListener('change',()=>need=true);
+
+// ---------- layers
+const LAYERS=[
+ ['spk','스피커','6대',true],['cov','스피커 커버리지','',false],['proj','프로젝터 · 투사','',true],['ptz','PTZ 카메라','2대',true],['fov','카메라 화각','',false],
+ ['lectern','전자교탁','',true],['rack','장비랙 · 믹서','',true],['seats','책상 · 의자','98석',true],['labels','장비 이름표','',true],['dims','치수','',false]];
+$('layers').innerHTML=LAYERS.map(([k,t,s,on])=>`<label class="t"><input type="checkbox" data-k="${k}" ${on?'checked':''}> ${t}<i>${s}</i></label>`).join('');
+const state=Object.fromEntries(LAYERS.map(l=>[l[0],l[3]]));
+$('layers').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;state[k]=e.target.checked;apply()});
+function apply(){
+ if(!N.L_SPK)return;
+ N.L_SPK.visible=state.spk;cones.forEach(c=>c.visible=state.cov&&state.spk);
+ N.L_PROJ.visible=state.proj;N.L_PTZ.visible=state.ptz;fovs.forEach(f=>f.visible=state.fov&&state.ptz);
+ N.L_LECTERN.visible=state.lectern;N.L_RACK.visible=state.rack;N.L_SEATS.visible=state.seats;
+ dims.visible=state.dims;dimsOpen.visible=mwOpen;
+ for(const {o,obj} of labels){let v=state.labels,p=obj;while(p&&v){v=p.visible;p=p.parent}o.visible=v;o.element.style.display=v?'':'none'}
+ need=true}
+
+// ---------- moving walls
+let mwOpen=false,mwAnim=null,mwbClosed=true;
+$('mw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=b.dataset.v==='1';if(o===mwOpen)return;mwOpen=o;
+ [...$('mw').children].forEach(x=>x.classList.toggle('on',x===b));$('mwbRow').style.display=o?'':'none';
+ mwAnim={k:'a',from:mwPivot.scale.z,to:o?0.045:1,st:performance.now()};semL.visible=true;mwbL.visible=true;
+ if(o&&!state.dims){}
+ if(o)fly(B(1.4,17.8,3.0),B(21,4,0.3),1400);
+ apply()});
+$('mwb').addEventListener('change',e=>{mwbClosed=e.target.checked;mwbL.visible=true;mwAnim={k:'b',from:mwbPivot.scale.x,to:mwbClosed?1:0.03,st:performance.now()}});
+function stepMW(now){if(!mwAnim)return;const k=Math.min(1,(now-mwAnim.st)/1100),e=k<.5?2*k*k:1-(-2*k+2)**2/2,v=mwAnim.from+(mwAnim.to-mwAnim.from)*e;
+ if(mwAnim.k==='a')mwPivot.scale.z=v;else mwbPivot.scale.x=v;need=true;
+ if(k>=1){if(mwAnim.k==='a'&&!mwOpen){semL.visible=false;mwbL.visible=false}mwAnim=null}}
+
+// ---------- info card
+function select(id,move){const it=ITEMS[id];if(!it)return;
+ $('cb').innerHTML=(it.img?`<img src="${it.img}" alt="">`:'')+`<h3>${it.t}</h3><div class="q">${it.q}</div><dl>${it.r.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><button class="go" id="goit">이 장비 쪽으로 보기</button>`;
+ $('card').classList.add('show');$('goit').onclick=()=>fly(it.v[0],it.v[1]);
+ if(move)fly(it.v[0],it.v[1]);
+ if(id==='spk'&&!state.cov){}}
+$('cx').onclick=()=>$('card').classList.remove('show');
+
+// ---------- picking / measure
+const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let downAt=null,measuring=false,mpts=[];const mgrp=new THREE.Group();scene.add(mgrp);
+canvas.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY]});
+canvas.addEventListener('pointerup',e=>{if(!downAt||Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>5)return;downAt=null;
+ mp.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mp,camera);
+ const hits=ray.intersectObjects(pick,false).filter(h=>{let p=h.object;while(p){if(!p.visible)return false;p=p.parent}return true});
+ if(!hits.length)return;const h=hits[0];
+ if(measuring){addPt(h.point);return}
+ let p=h.object;while(p&&!NODE2ITEM[p.name])p=p.parent;if(p)select(NODE2ITEM[p.name],false)});
+function addPt(pt){if(mpts.length>=2){mgrp.clear();mpts=[]}mpts.push(pt.clone());
+ const s=new THREE.Mesh(new THREE.SphereGeometry(0.05,12,8),new THREE.MeshBasicMaterial({color:0xffffff,depthTest:false}));s.renderOrder=10;s.position.copy(pt);mgrp.add(s);
+ if(mpts.length===2){const[a,b]=mpts;const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),new THREE.LineBasicMaterial({color:0xffffff,depthTest:false}));l.renderOrder=10;mgrp.add(l);
+  const d=document.createElement('div');d.className='ms';const dx=Math.hypot(b.x-a.x,b.z-a.z);d.textContent=a.distanceTo(b).toFixed(2)+' m'+(Math.abs(b.y-a.y)>0.3?` (수평 ${dx.toFixed(2)} · 높이 ${Math.abs(b.y-a.y).toFixed(2)})`:'');
+  const o=new CSS2DObject(d);o.position.copy(a).lerp(b,.5);mgrp.add(o)}
+ need=true}
+$('measure').onclick=()=>{measuring=!measuring;$('measure').classList.toggle('on',measuring);canvas.style.cursor=measuring?'crosshair':'';
+ if(!measuring){mgrp.clear();mpts=[];need=true}toast(measuring?'두 지점을 차례로 누르면 거리가 표시됩니다':'')};
+$('hq').onclick=()=>{hq=!hq;$('hq').classList.toggle('on',hq);need=true};
+let tt;function toast(t){const el=$('toast');clearTimeout(tt);if(!t){el.style.display='none';return}el.textContent=t;el.style.display='block';tt=setTimeout(()=>el.style.display='none',3200)}
+$('menu').onclick=()=>$('side').classList.toggle('open');
+
+// ---------- keyboard walk
+const keys=new Set();
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','q','e'].includes(k)){keys.add(k);if(k.startsWith('arrow'))e.preventDefault()}});
+addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+function walk(dt){if(!keys.size)return;const f=new THREE.Vector3();camera.getWorldDirection(f);f.y=0;f.normalize();const r=new THREE.Vector3(-f.z,0,f.x);const v=new THREE.Vector3(),sp=2.2*dt;
+ if(keys.has('w')||keys.has('arrowup'))v.add(f);if(keys.has('s')||keys.has('arrowdown'))v.sub(f);if(keys.has('d')||keys.has('arrowright'))v.add(r);if(keys.has('a')||keys.has('arrowleft'))v.sub(r);
+ if(keys.has('e'))v.y+=1;if(keys.has('q'))v.y-=1;v.multiplyScalar(sp);camera.position.add(v);controls.target.add(v);anim=null;need=true}
+
+// ---------- fps check (integrated GPUs)
+let fc=0,ft=0;function fpsCheck(){if(window.NOFPS)return;fc=0;ft=performance.now();const tick=()=>{fc++;need=true;if(performance.now()-ft<2000)requestAnimationFrame(tick);else{const fps=fc/((performance.now()-ft)/1000);if(fps<24&&hq){hq=false;$('hq').classList.remove('on');toast('그래픽 성능에 맞춰 고화질 효과를 껐습니다 (도구에서 다시 켤 수 있음)')}}};requestAnimationFrame(tick)}
+
+// ---------- loop (renders only when something changed)
+let last=performance.now();
+renderer.setAnimationLoop(now=>{const dt=Math.min(0.05,(now-last)/1000);last=now;
+ if(anim){const k=Math.min(1,(now-anim.st)/anim.dur),e=k<.5?4*k*k*k:1-(-2*k+2)**3/2;camera.position.lerpVectors(anim.p0,anim.p1,e);controls.target.lerpVectors(anim.t0,anim.t1,e);need=true;if(k>=1)anim=null}
+ walk(dt);stepMW(now);
+ if(controls.update())need=true;
+ if(!need)return;need=false;
+ if(ceilItems)ceilItems.visible=camera.position.y<CH+0.05;
+ if(beam)beam.visible=state.proj;
+ if(hq)composer.render();else renderer.render(scene,camera);
+ lr.render(scene,camera)});
+apply();
+}
+</script>
+</body>
+</html>

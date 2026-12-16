@@ -146,8 +146,8 @@ for(let i=1;i<=8;i++){const k=i<3?'spk10':'spk';NODE2ITEM['SP'+i]=k;NODE2ITEM['S
 const VIEWS=[
  ['객석 뒤에서',B(16.9,9.3,1.75),B(2.0,9.3,1.7)],
  ['무대 발표자',B(1.9,9.6,2.25),B(16,9.0,1.1)],
- ['오른쪽 벽(북)',B(12.6,3.0,1.65),B(9.7,18.5,2.2)],
- ['왼쪽 벽(남)',B(12.6,15.8,1.65),B(9.7,0,2.2)],
+ ['오른쪽 벽(북)',B(12.4,0.5,2.4),B(12.4,18.5,2.5),'wall'],
+ ['왼쪽 벽(남)',B(13.6,18.0,2.4),B(13.6,0,2.5),'wall'],
  ['천장 장비',B(15.2,6.2,1.6),B(9.5,10.5,3.3)],
  ['장비랙',B(3.0,3.1,1.45),B(0.6,2.1,0.75)],
  ['평면도',B(10.5,9.0,36),B(10.5,9.26,0)],
@@ -281,7 +281,10 @@ $('views').innerHTML=VIEWS.map((v,i)=>`<button data-i="${i}">${v[0]}</button>`).
 $('views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
 let anim=null;
 function fly(p,t,dur=1200){anim={p0:camera.position.clone(),t0:controls.target.clone(),p1:p.clone(),t1:t.clone(),st:performance.now(),dur};need=true}
-function go(i,dur=1200){[...$('views').children].forEach((b,k)=>b.classList.toggle('on',k===i));fly(VIEWS[i][1],VIEWS[i][2],dur)}
+function go(i,dur=1200){[...$('views').children].forEach((b,k)=>b.classList.toggle('on',k===i));
+ const fv=VIEWS[i][3]==='wall'?72:60;if(camera.fov!==fv){camera.fov=fv;camera.updateProjectionMatrix()}
+ if(VIEWS[i][3]==='wall'){setMW(true,false);if(mwbClosed){const c=$('mwb');c.checked=false;c.dispatchEvent(new Event('change'))}}
+ fly(VIEWS[i][1],VIEWS[i][2],dur)}
 controls.addEventListener('start',()=>{anim=null;[...$('views').children].forEach(b=>b.classList.remove('on'))});
 controls.addEventListener('change',()=>need=true);
 
@@ -302,17 +305,17 @@ function apply(){
  need=true}
 
 // ---------- moving walls
-let mwOpen=false,mwAnim=null,mwbClosed=true;
-$('mw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=b.dataset.v==='1';if(o===mwOpen)return;mwOpen=o;
- [...$('mw').children].forEach(x=>x.classList.toggle('on',x===b));$('mwbRow').style.display=o?'':'none';
- mwAnim={k:'a',from:mwPivot.scale.z,to:o?0.045:1,st:performance.now()};semL.visible=true;mwbL.visible=true;
- if(o&&!state.dims){}
- if(o)fly(B(1.4,17.8,3.0),B(21,4,0.3),1400);
- apply()});
-$('mwb').addEventListener('change',e=>{mwbClosed=e.target.checked;mwbL.visible=true;mwAnim={k:'b',from:mwbPivot.scale.x,to:mwbClosed?1:0.03,st:performance.now()}});
-function stepMW(now){if(!mwAnim)return;const k=Math.min(1,(now-mwAnim.st)/1100),e=k<.5?2*k*k:1-(-2*k+2)**2/2,v=mwAnim.from+(mwAnim.to-mwAnim.from)*e;
- if(mwAnim.k==='a')mwPivot.scale.z=v;else mwbPivot.scale.x=v;need=true;
- if(k>=1){if(mwAnim.k==='a'&&!mwOpen){semL.visible=false;mwbL.visible=false;apply()}mwAnim=null}}
+let mwOpen=false,mwbClosed=true;const mwA={};
+function setMW(o,doFly=true){if(o===mwOpen)return;mwOpen=o;
+ [...$('mw').children].forEach(x=>x.classList.toggle('on',(x.dataset.v==='1')===o));$('mwbRow').style.display=o?'':'none';
+ mwA.a={k:'a',from:mwPivot.scale.z,to:o?0.045:1,st:performance.now()};semL.visible=true;mwbL.visible=true;
+ if(o&&doFly)fly(B(1.4,17.8,3.0),B(21,4,0.3),1400);
+ apply()}
+$('mw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setMW(b.dataset.v==='1')});
+$('mwb').addEventListener('change',e=>{mwbClosed=e.target.checked;mwbL.visible=true;mwA.b={k:'b',from:mwbPivot.scale.x,to:mwbClosed?1:0.03,st:performance.now()};need=true});
+function stepMW(now){for(const id in mwA){const m=mwA[id];const k=Math.min(1,(now-m.st)/1100),e=k<.5?2*k*k:1-(-2*k+2)**2/2,v=m.from+(m.to-m.from)*e;
+ if(m.k==='a')mwPivot.scale.z=v;else mwbPivot.scale.x=v;need=true;
+ if(k>=1){if(m.k==='a'&&!mwOpen){semL.visible=false;mwbL.visible=false;apply()}delete mwA[id]}}}
 
 // ---------- info card
 function select(id,move){const it=ITEMS[id];if(!it)return;

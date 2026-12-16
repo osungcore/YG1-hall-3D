@@ -47,7 +47,7 @@ label.t i{font-style:normal;color:var(--mute);font-size:12px;margin-left:auto}
 #toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#0e1218;border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:13px;display:none;z-index:5}
 .lb{pointer-events:auto;cursor:pointer;background:rgba(14,18,24,.86);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:12px;font-weight:600;padding:3px 8px;border-radius:12px;white-space:nowrap;transform:translateY(-8px)}
 .lb:hover{background:var(--acc)}
-.lb.spk{border-color:var(--hot)}.lb.ptz{border-color:#3ddc84}.lb.proj{border-color:#5aa9ff}
+.lb.spk{border-color:var(--hot)}.lb.ptz{border-color:#3ddc84}.lb.proj{border-color:#5aa9ff}.lb.ant{border-color:#4a78e0}
 .dm{background:#ffd24a;color:#111;font-size:12px;font-weight:700;padding:2px 7px;border-radius:6px;white-space:nowrap}
 .ms{background:#fff;color:#111;font-size:13px;font-weight:700;padding:3px 8px;border-radius:7px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#15191e;z-index:9;transition:opacity .4s}
@@ -131,15 +131,17 @@ const pm=new THREE.PMREMGenerator(renderer);
 scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;scene.environmentIntensity=0.6;
 
 const ITEMS={
- spk:{t:'스피커 KANALS TRS-828',q:'6대 · 북·남 측벽 각 3대',img:'img/trs828.webp',r:[['구성','8" 2웨이 패시브 스피커'],['출력','280W · 8Ω'],['지향각','수평 55°'],['설치','무대 앞 코너 · 측벽 중앙 · 후방 코너'],['높이','약 2.9m, 12° 하향']],v:[B(9,6.0,1.7),B(9.7,18.5,2.6)]},
+ spk:{t:'스피커 KANALS TRS-1035 ×2 · TRS-828 ×6',q:'8대 · 무대 앞 SP1·2 + 측벽·후방 SP3~8',img:'img/trs828.webp',r:[['SP1·SP2','TRS-1035 · 10" 2웨이 패시브 (무대 앞 메인)'],['SP3~SP8','TRS-828 · 8" 2웨이 패시브 · 280W · 8Ω · 수평 55°'],['설치','무대 앞 코너(SP1·2) · 측벽 중앙(SP3·4) · 후방 코너(SP5·6)'],['후방 SP7·8','세미나실 1·2 동측 끝 코너, 무빙월 열면 통합공간 뒤쪽 보강'],['높이','약 2.9m, 12° 하향']],v:[B(9,6.0,1.7),B(9.7,18.5,2.6)]},
  proj:{t:'레이저 프로젝터',q:'1대 · 천장 중앙',r:[['밝기','5,200lm급 · 1080p (예: Epson EB-L270F)'],['설치','무대 앞단에서 8m, 천장 파이프 마운트'],['투사면','무대 뒤 흰 벽 약 4.4 × 2.5m (약 200")'],['화상회의','Teams 상대 화면을 같은 벽에 투사']],v:[B(15.2,6.2,2.0),B(10.6,9.8,3.2)]},
  ptz:{t:'PTZ 카메라 RS-2060HD',q:'2대 · 천장 설치',img:'img/ptz.webp',r:[['영상','4K · 광학 20배 · SONY 1/2.8" 센서'],['출력','HDMI · USB 3.0(UVC) · IP'],['기능','자동 추적 · VISCA over IP'],['PTZ 1','북측 출입문 위 천장, 객석 촬영'],['PTZ 2','프로젝터 옆 천장, 발표자 촬영'],['연동','Microsoft Teams로 본사·지사 영상 공유']],v:[B(5.5,13.0,1.8),B(1.6,17.6,3.4)]},
  lectern:{t:'전자교탁',q:'1대 · 무대 남측',r:[['형태','화이트 캐비닛형'],['구성','터치 모니터 · 구즈넥 마이크 · 제어 패널'],['위치','객석에서 보면 무대 왼쪽']],v:[B(5.8,4.6,1.8),B(1.75,6.3,1.2)]},
- rack:{t:'19인치 장비랙',q:'1대 · 무대 남측 코너',img:'img/bka900.webp',r:[['무선 수신기','KANALS BK-2001A · 900MHz 2ch · 핸드마이크 2'],['파워앰프','KANALS BKA-900 × 2 · 250W×2 (8Ω)'],['순차전원기','KANALS BHJ-70 · 8ch'],['옆 데스크','오디오 믹서 BKG-120']],v:[B(3.0,3.1,1.45),B(0.6,2.1,0.75)]},
- mixer:{t:'오디오 믹서 KANALS BKG-120',q:'1대 · 장비랙 옆 데스크',img:'img/bkg120.webp',r:[['채널','12ch'],['설치','랙 옆 운영 데스크 위'],['연결','무선 수신기 → 믹서 → 앰프 → 스피커 6대']],v:[B(2.0,1.2,1.75),B(0.55,0.95,0.8)]}
+ rack:{t:'19인치 장비랙',q:'1대 · 무대 남측 코너',img:'img/bk42400.webp',r:[['무선 수신기','KANALS BK-2001A · 900MHz 2ch · 핸드마이크 2'],['파워앰프','KANALS BK4-2400 × 2 · 4채널 (총 8채널, 스피커 8대 각 1채널)'],['순차전원기','KANALS BHJ-70 · 8ch'],['안테나 분배기','KANALS AN-800U · 외장 안테나 ANA-450 2개 → 수신기'],['옆 데스크','디지털 믹서 Allen & Heath CQ-12T']],v:[B(3.0,3.1,1.45),B(0.6,2.1,0.75)]},
+ mixer:{t:'디지털 믹서 Allen & Heath CQ-12T',q:'1대 · 장비랙 옆 데스크',img:'img/cq12t.webp',r:[['입력','마이크/라인 10 + 스테레오 라인 1 (DSP 12ch)'],['출력','메인 XLR 2 + 모니터 6 + 헤드폰'],['조작','7인치 터치스크린 · 블루투스 · USB 녹음/재생'],['크기','290 × 88 × 242mm · 2.4kg'],['설치','랙 옆 운영 데스크 위'],['연결','무선 수신기 → CQ-12T → BK4-2400 × 2 → 스피커 8대']],v:[B(2.0,1.2,1.75),B(0.55,0.95,0.8)]},
+ ant:{t:'무선 외장 안테나 KANALS ANA-450',q:'2대 · 천장 좌·우 끝',img:'img/ana450.webp',r:[['대역','450~950MHz · 무지향 0~2dBi'],['증폭','-6 / 0 / +6 / +12dB 가변'],['연결','BNC · 동축 케이블로 랙의 무선 수신기 BK-2001A'],['안테나 A','오른쪽(북측) 천장 끝, SP1과 SP3 사이'],['안테나 B','왼쪽(남측) 천장 끝, SP2와 SP4 사이(믹서 쪽)'],['설치','천장 좌·우 끝(북·남 벽에서 약 0.35m), 패들 아래로 늘어뜨림'],['확인 필요','수신기 BNC 팬텀(8~15V) 공급 여부']],v:[B(4.6,13.2,2.3),B(6.5,18.2,3.4)]},
+ spk10:{t:'메인 스피커 KANALS TRS-1035',q:'2대 · SP1·SP2 무대 앞 코너',img:'img/trs1035.webp',r:[['구성','10" 2웨이 패시브 SR 스피커'],['위치','무대 앞 북·남 코너(SP1·SP2), 대각 35° · 12° 하향'],['역할','무대 앞 메인 · 객석 앞·중간 커버'],['참고가','컴퓨존 판매가 852,000원(1대)'],['확인 필요','출력·임피던스 등 세부 사양은 카날스 사양서 확인 후 기재']],v:[B(9,9.3,1.8),B(3.5,18.3,2.9)]}
 };
-const NODE2ITEM={PROJ:'proj',PROJ_MOUNT:'proj',proj_image:'proj',PTZ_A:'ptz',PTZ_B:'ptz',LECTERN:'lectern',RACK:'rack',MIXDESK:'mixer'};
-for(let i=1;i<=6;i++){NODE2ITEM['SP'+i]='spk';NODE2ITEM['SP'+i+'_bracket']='spk'}
+const NODE2ITEM={AN800U_body:'rack',AN800U_face:'rack',ANT_A:'ant',ANT_B:'ant',PROJ:'proj',PROJ_MOUNT:'proj',proj_image:'proj',PTZ_A:'ptz',PTZ_B:'ptz',LECTERN:'lectern',RACK:'rack',MIXDESK:'mixer'};
+for(let i=1;i<=8;i++){const k=i<3?'spk10':'spk';NODE2ITEM['SP'+i]=k;NODE2ITEM['SP'+i+'_bracket']=k}
 
 const VIEWS=[
  ['객석 뒤에서',B(16.9,9.3,1.75),B(2.0,9.3,1.7)],
@@ -156,7 +158,7 @@ const VIEWS=[
 const loader=new GLTFLoader();
 loader.register(p=>{p.textureLoader=new THREE.TextureLoader(p.options.manager);return{name:'sj_img'}});
 const root=new THREE.Group();scene.add(root);
-const N={};let ceilItems,mwPivot,mwbPivot,semL,mwbL;const pick=[];const cones=[],fovs=[];let beam,projMat;
+const N={};let extSpk,antGrp,ceilItems,mwPivot,mwbPivot,semL,mwbL;const pick=[];const cones=[],fovs=[];let beam,projMat;
 async function fetchModel(){const r=await fetch('hall.json');const tot=+r.headers.get('content-length')||2860000;const rd=r.body.getReader();const parts=[];let n=0;
  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;const p=Math.min(99,Math.round(n/tot*100));$('pb').style.width=p+'%';$('pt').textContent=p+'% · '+(n/1048576).toFixed(1)+' MB'}
  const txt=new TextDecoder().decode(await new Blob(parts).arrayBuffer());const b64=JSON.parse(txt).glb;const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));return bin.buffer}
@@ -187,6 +189,35 @@ function onModel(g){
  mwPivot=new THREE.Group();mwPivot.position.copy(B(LX,LY,0));root.add(mwPivot);mwPivot.attach(N.L_MWA);
  mwbPivot=new THREE.Group();mwbPivot.position.copy(B(X1,MWBY,0));root.add(mwbPivot);mwbPivot.attach(N.L_MWB);
  semL=N.L_SEMINAR;mwbL=mwbPivot;semL.visible=false;mwbL.visible=false;
+ // SP7·SP8: seminar-room rear corners (clone SP5/SP6), shown only when the space is opened
+ extSpk=new THREE.Group();extSpk.name='EXT_SPK';N.L_SPK.add(extSpk);
+ for(const [src,dst,x] of [['SP5','SP7',25.5],['SP6','SP8',25.5]]){
+  for(const suf of ['','_bracket']){const c=N[src+suf].clone(true);c.name=dst+suf;c.position.x=x;
+   c.traverse(o=>{if(o!==c&&o.name)o.name=o.name.replace(src,dst);if(o.isMesh){o.castShadow=true;o.receiveShadow=true;pick.push(o)}});extSpk.add(c);N[dst+suf]=c}}
+ // SP1·SP2 -> KANALS TRS-1035 (10", larger cabinet, own grille texture)
+ {const ft=new THREE.TextureLoader().load('img/trs1035_face.webp',()=>need=true);ft.colorSpace=THREE.SRGBColorSpace;ft.flipY=false;ft.anisotropy=8;
+  for(const k of ['SP1','SP2']){N[k].scale.setScalar(1.2);const f=N[k+'_face'];if(f){f.material=f.material.clone();f.material.map=ft;f.material.emissiveMap=f.material.emissiveMap?ft:null;f.material.needsUpdate=true}}}
+ // rack: BKA-900 x2 -> KANALS BK4-2400 x2 (same 2U slots), AN-800U antenna distributor (1U) under BHJ-70; desk mixer -> Allen & Heath CQ-12T
+ {const tl=(f)=>{const t=new THREE.TextureLoader().load(f,()=>need=true);t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=8;return t};
+  const retex=(m,f)=>{if(!m)return;m.material=m.material.clone();m.material.map=f;if(m.material.emissiveMap)m.material.emissiveMap=f;m.material.needsUpdate=true};
+  const amp=tl('img/bk42400_face.webp');retex(N.BKA900_1_face,amp);retex(N.BKA900_2_face,amp);
+  if(N.blank)N.blank.visible=false;
+  for(const k of ['BKA900_1_body','BKA900_1_face']){const o=N[k];if(!o)continue;const c=o.clone();c.name=k.replace('BKA900_1','AN800U');c.scale.y=0.5;c.position.y+=0.697-0.971*0.5;o.parent.add(c);pick.push(c);N[c.name]=c}
+  retex(N.AN800U_face,tl('img/an800u_face.webp'));
+  const kx=0.56,kz=0.88,cx=0.05;for(const k of ['mx_body','mx_top']){const m=N[k];if(!m)continue;m.scale.x*=kx;m.scale.z*=kz;m.position.x+=cx*(1-kx)}
+  retex(N.mx_top,tl('img/cq12t_top.webp'))}
+ // wireless antennas (KANALS ANA-450, wall mount)
+ antGrp=new THREE.Group();antGrp.name='L_ANT';root.add(antGrp);
+ {const tx=new THREE.TextureLoader().load('img/ana450_tex.webp',()=>need=true);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=8;
+  const fm=new THREE.MeshStandardMaterial({map:tx,alphaTest:0.5,roughness:0.55,metalness:0.1,side:THREE.FrontSide}),bm=new THREE.MeshStandardMaterial({color:0x26282c,alphaMap:tx,alphaTest:0.5,roughness:0.6,side:THREE.BackSide}),km=new THREE.MeshStandardMaterial({color:0x1d1f22,roughness:0.5});
+  const W=0.2,H=0.432;
+  for(const [nm,x,y,dir] of [['ANT_A',6.5,LY-0.35,1],['ANT_B',6.5,0.35,-1]]){const g=new THREE.Group();g.name=nm;g.position.copy(B(x,y,CH-0.09-H/2));if(dir<0)g.rotation.y=Math.PI;
+   const add=(geo,m,px,py,pz)=>{const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);o.castShadow=true;o.receiveShadow=true;g.add(o);pick.push(o);return o};
+   add(new THREE.CylinderGeometry(0.05,0.05,0.012,20),km,0.035,H/2+0.084,0);
+   add(new THREE.CylinderGeometry(0.012,0.012,0.08,12),km,0.035,H/2+0.04,0);
+   add(new THREE.BoxGeometry(0.04,0.03,0.03),km,0.035,H/2-0.005,0);
+   add(new THREE.PlaneGeometry(W,H),fm,0,0,0.002);add(new THREE.PlaneGeometry(W,H),bm,0,0,0.002);
+   antGrp.add(g);N[nm]=g}}
  // speaker coverage (cone + 1.2m listening-height footprint) and PTZ view frusta, built in world space
  const tri=(arr,mat,ro)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));const m=new THREE.Mesh(g,mat);m.renderOrder=ro||0;m.visible=false;scene.add(m);return m};
  const ring=(s,d,ha,va,n)=>{const up=new THREE.Vector3(0,1,0),a=new THREE.Vector3().crossVectors(d,up).normalize(),b=new THREE.Vector3().crossVectors(a,d).normalize(),out=[];
@@ -194,12 +225,12 @@ function onModel(g){
  const cm=new THREE.MeshBasicMaterial({color:0xff5c4d,transparent:true,opacity:0.07,depthWrite:false,side:THREE.DoubleSide});
  const fpm=new THREE.MeshBasicMaterial({color:0xff5c4d,transparent:true,opacity:0.22,depthWrite:false,side:THREE.DoubleSide});
  const q=new THREE.Quaternion(),D=THREE.MathUtils.degToRad,EH=1.2;
- const hit=(s,r)=>{let t=r.y<-0.02?(EH-s.y)/r.y:13;t=Math.min(t,13);const p=s.clone().addScaledVector(r,t);p.x=Math.max(0.05,Math.min(LX-0.05,p.x));p.z=Math.max(-LY+0.05,Math.min(-0.05,p.z));p.y=EH;return p};
- for(let i=1;i<=6;i++){const sn=N['SP'+i];sn.getWorldQuaternion(q);const s=sn.getWorldPosition(new THREE.Vector3()),d=new THREE.Vector3(0,0,1).applyQuaternion(q).normalize();
-  const rs=ring(s,d,D(27.5),D(20),48),c=[],f=[];const ctr=hit(s,d);
+ const hit=(s,r,mx=LX)=>{let t=r.y<-0.02?(EH-s.y)/r.y:13;t=Math.min(t,13);const p=s.clone().addScaledVector(r,t);p.x=Math.max(0.05,Math.min(mx-0.05,p.x));p.z=Math.max(-LY+0.05,Math.min(-0.05,p.z));p.y=EH;return p};
+ for(let i=1;i<=8;i++){const sn=N['SP'+i];const mx=i>6?X1:LX;sn.getWorldQuaternion(q);const s=sn.getWorldPosition(new THREE.Vector3()),d=new THREE.Vector3(0,0,1).applyQuaternion(q).normalize();
+  const rs=ring(s,d,D(27.5),D(20),48),c=[],f=[];const ctr=hit(s,d,mx);
   for(let k=0;k<48;k++){const p1=s.clone().addScaledVector(rs[k],2.2),p2=s.clone().addScaledVector(rs[k+1],2.2);c.push(...s.toArray(),...p1.toArray(),...p2.toArray());
-   const h1=hit(s,rs[k]),h2=hit(s,rs[k+1]);f.push(...ctr.toArray(),...h1.toArray(),...h2.toArray())}
-  cones.push(tri(c,cm),tri(f,fpm,2))}
+   const h1=hit(s,rs[k],mx),h2=hit(s,rs[k+1],mx);f.push(...ctr.toArray(),...h1.toArray(),...h2.toArray())}
+  const c1=tri(c,cm),c2=tri(f,fpm,2);c1.userData.ext=c2.userData.ext=i>6;cones.push(c1,c2)}
  const fm=new THREE.MeshBasicMaterial({color:0x35e07a,transparent:true,opacity:0.08,depthWrite:false,side:THREE.DoubleSide});
  for(const [k,t] of [['PTZ_A',B(10,9.3,0.9)],['PTZ_B',B(1.6,9.4,1.5)]]){const fr=N[k+'_frustum'];if(fr){fr.visible=false;fr.scale.set(0.001,0.001,0.001)}
   const s=N[k].getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,-0.25,0)),d=t.clone().sub(s),L=d.length();d.normalize();
@@ -224,7 +255,8 @@ function lab(text,cls,obj,off,item){const d=document.createElement('div');d.clas
  const o=new CSS2DObject(d);o.position.copy(obj.getWorldPosition(new THREE.Vector3())).add(new THREE.Vector3(0,off,0));scene.add(o);labels.push({o,obj});return o}
 function makeLabels(){
  root.updateMatrixWorld(true);
- for(let i=1;i<=6;i++)lab('SP'+i,'spk',N['SP'+i],0.38,'spk');
+ for(let i=1;i<=8;i++)lab('SP'+i,'spk',N['SP'+i],i<3?0.45:0.38,i<3?'spk10':'spk');
+ lab('안테나 A','ant',N.ANT_A,0.6,'ant');lab('안테나 B','ant',N.ANT_B,0.6,'ant');
  lab('프로젝터','proj',N.PROJ,-0.28,'proj');lab('PTZ 1','ptz',N.PTZ_A,-0.5,'ptz');lab('PTZ 2','ptz',N.PTZ_B,-0.5,'ptz');
  lab('전자교탁','',N.LECTERN,1.35,'lectern');lab('장비랙','',N.RACK,1.4,'rack');lab('믹서','',N.MIXDESK,1.0,'mixer');
 }
@@ -255,14 +287,14 @@ controls.addEventListener('change',()=>need=true);
 
 // ---------- layers
 const LAYERS=[
- ['spk','스피커','6대',true],['cov','스피커 커버리지','',false],['proj','프로젝터 · 투사','',true],['ptz','PTZ 카메라','2대',true],['fov','카메라 화각','',false],
+ ['spk','스피커','8대',true],['cov','스피커 커버리지','',false],['proj','프로젝터 · 투사','',true],['ptz','PTZ 카메라','2대',true],['fov','카메라 화각','',false],['ant','무선 안테나','2대',true],
  ['lectern','전자교탁','',true],['rack','장비랙 · 믹서','',true],['seats','책상 · 의자','98석',true],['labels','장비 이름표','',true],['dims','치수','',false]];
 $('layers').innerHTML=LAYERS.map(([k,t,s,on])=>`<label class="t"><input type="checkbox" data-k="${k}" ${on?'checked':''}> ${t}<i>${s}</i></label>`).join('');
 const state=Object.fromEntries(LAYERS.map(l=>[l[0],l[3]]));
 $('layers').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;state[k]=e.target.checked;apply()});
 function apply(){
  if(!N.L_SPK)return;
- N.L_SPK.visible=state.spk;cones.forEach(c=>c.visible=state.cov&&state.spk);
+ N.L_SPK.visible=state.spk;extSpk.visible=semL.visible;antGrp.visible=state.ant;cones.forEach(c=>c.visible=state.cov&&state.spk&&(!c.userData.ext||semL.visible));
  N.L_PROJ.visible=state.proj;N.L_PTZ.visible=state.ptz;fovs.forEach(f=>f.visible=state.fov&&state.ptz);
  N.L_LECTERN.visible=state.lectern;N.L_RACK.visible=state.rack;N.L_SEATS.visible=state.seats;
  dims.visible=state.dims;dimsOpen.visible=mwOpen;
@@ -280,7 +312,7 @@ $('mw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
 $('mwb').addEventListener('change',e=>{mwbClosed=e.target.checked;mwbL.visible=true;mwAnim={k:'b',from:mwbPivot.scale.x,to:mwbClosed?1:0.03,st:performance.now()}});
 function stepMW(now){if(!mwAnim)return;const k=Math.min(1,(now-mwAnim.st)/1100),e=k<.5?2*k*k:1-(-2*k+2)**2/2,v=mwAnim.from+(mwAnim.to-mwAnim.from)*e;
  if(mwAnim.k==='a')mwPivot.scale.z=v;else mwbPivot.scale.x=v;need=true;
- if(k>=1){if(mwAnim.k==='a'&&!mwOpen){semL.visible=false;mwbL.visible=false}mwAnim=null}}
+ if(k>=1){if(mwAnim.k==='a'&&!mwOpen){semL.visible=false;mwbL.visible=false;apply()}mwAnim=null}}
 
 // ---------- info card
 function select(id,move){const it=ITEMS[id];if(!it)return;
